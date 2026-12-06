@@ -102,13 +102,30 @@ SMS: Olá
 > ```java
 > public class Main {
 >     public static void main(String[] args) {
->         new NotificadorEmail().enviar("Olá");
->         new NotificadorSms().enviar("Olá");
+>         Notificador email = new NotificadorEmail();
+>         Notificador sms = new NotificadorSms();
+>
+>         email.enviar("Olá");
+>         sms.enviar("Olá");
 >     }
 > }
 >
 > interface Canal {
 >     void enviar(String mensagem);
+> }
+>
+> class CanalEmail implements Canal {
+>     @Override
+>     public void enviar(String mensagem) {
+>         System.out.println("E-mail: " + mensagem);
+>     }
+> }
+>
+> class CanalSms implements Canal {
+>     @Override
+>     public void enviar(String mensagem) {
+>         System.out.println("SMS: " + mensagem);
+>     }
 > }
 >
 > abstract class Notificador {
@@ -123,19 +140,19 @@ SMS: Olá
 > class NotificadorEmail extends Notificador {
 >     @Override
 >     protected Canal criarCanal() {
->         return mensagem -> System.out.println("E-mail: " + mensagem);
+>         return new CanalEmail();
 >     }
 > }
 >
 > class NotificadorSms extends Notificador {
 >     @Override
 >     protected Canal criarCanal() {
->         return mensagem -> System.out.println("SMS: " + mensagem);
+>         return new CanalSms();
 >     }
 > }
 > ```
 >
-> `criarCanal()` é o método sobrescrito. Cada lambda implementa o único método da interface `Canal`.
+> `Canal` é a abstração do produto (`CanalEmail` e `CanalSms` são os produtos concretos). `Notificador` é a criadora: `enviar(mensagem)` define o fluxo comum usando a interface `Canal`, enquanto `criarCanal()` é o *factory method* sobrescrito por `NotificadorEmail` e `NotificadorSms` para decidir qual produto instanciar.
 
 ## 4. State — botão de reprodução
 
