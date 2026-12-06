@@ -225,14 +225,27 @@ Rui recebeu aviso: Teclado
 > public class Main {
 >     public static void main(String[] args) {
 >         Loja loja = new Loja();
->         loja.inscrever(produto -> System.out.println("Ana recebeu aviso: " + produto));
->         loja.inscrever(produto -> System.out.println("Rui recebeu aviso: " + produto));
+>         loja.inscrever(new ClienteAviso("Ana"));
+>         loja.inscrever(new ClienteAviso("Rui"));
 >         loja.repor("Teclado");
 >     }
 > }
 >
 > interface Cliente {
 >     void avisar(String produto);
+> }
+>
+> class ClienteAviso implements Cliente {
+>     private final String nome;
+>
+>     public ClienteAviso(String nome) {
+>         this.nome = nome;
+>     }
+>
+>     @Override
+>     public void avisar(String produto) {
+>         System.out.println(nome + " recebeu aviso: " + produto);
+>     }
 > }
 >
 > class Loja {
@@ -315,7 +328,7 @@ Olá
 > ```java
 > public class Main {
 >     public static void main(String[] args) {
->         Texto original = () -> "Olá";
+>         Texto original = new TextoSimples("Olá");
 >         Texto emColchetes = new ComColchetes(original);
 >         Texto duasCamadas = new ComColchetes(emColchetes);
 >         System.out.println(original.renderizar());
@@ -326,6 +339,19 @@ Olá
 >
 > interface Texto {
 >     String renderizar();
+> }
+>
+> class TextoSimples implements Texto {
+>     private final String conteudo;
+>
+>     public TextoSimples(String conteudo) {
+>         this.conteudo = conteudo;
+>     }
+>
+>     @Override
+>     public String renderizar() {
+>         return conteudo;
+>     }
 > }
 >
 > class ComColchetes implements Texto {
