@@ -368,6 +368,28 @@ public class RefactorMePleaseBot implements BotServiceProvider { // 12
 **Parte 1:** Preencha a tabela apontando **ao menos 5 tipos diferentes de *code smells*** com base nas linhas acima.
 **Parte 2:** Liste a sequência de refatorações atômicas (com mensagens de commit) e apresente o código refatorado preservando o comportamento.
 
+```mermaid
+classDiagram
+    class BotServiceProvider {
+        <<interface>>
+        +getMaoDeOnzeResponse(intel: GameIntel) boolean
+        +decideIfRaises(intel: GameIntel) boolean
+        +chooseCard(intel: GameIntel) CardToPlay
+        +getRaiseResponse(intel: GameIntel) int
+    }
+    class RefactorMePleaseBot {
+        +getPowerRankFirstRound(hand, vira) int
+        +getPowerRankSecondRound(hand, vira) int
+        +hasCopasAndZap(hand, vira) boolean
+        +weakestCapableOfWin(opponentCard, vira, hand) TrucoCard
+    }
+    class GameIntel
+    class TrucoCard
+    BotServiceProvider <|.. RefactorMePleaseBot
+    RefactorMePleaseBot ..> GameIntel
+    RefactorMePleaseBot ..> TrucoCard
+```
+
 > [!tip]- Gabarito e solução base
 >
 > ### Parte 1 — Tabela de Code Smells
@@ -675,6 +697,14 @@ public class LocacaoResumo {                              // 1
 **Parte 1:** Aponte **5 code smells** diferentes presentes no código.
 **Parte 2:** Refatore o código separando cálculo de preço/pontos e formatação, e explique como a saída **HTML** deve entrar depois (em commit separado).
 
+```mermaid
+classDiagram
+    class LocacaoResumo {
+        +gerarResumo(cliente, tipoFerramenta, dias, valorBase) String
+    }
+    note for LocacaoResumo "Hoje concentra regras de PADRAO, LANCAMENTO,\nREMANUFATURADA e formatação em um único método"
+```
+
 > [!tip]- Gabarito e solução base
 >
 > ### Parte 1 — Tabela de Code Smells
@@ -801,6 +831,22 @@ public class CheckoutService {                            // 1
 
 **Parte 1:** Preencha a tabela identificando pelo menos **4 code smells**.
 **Parte 2:** Refatore aplicando *Guard Clauses*, *Move Method* (ou *Extract Method*), *Replace Magic Number with Symbolic Constant* e *Split Temporary Variable* / *Replace Temp with Query*.
+
+```mermaid
+classDiagram
+    class CheckoutService {
+        +finalizar(pedido: PedidoInfo, vip: boolean, cupom: String) double
+    }
+    class PedidoInfo {
+        +getItens() List~ItemInfo~
+    }
+    class ItemInfo {
+        +getPreco() double
+        +getQuantidade() int
+    }
+    CheckoutService ..> PedidoInfo
+    PedidoInfo o--> ItemInfo
+```
 
 > [!tip]- Gabarito e solução base
 >

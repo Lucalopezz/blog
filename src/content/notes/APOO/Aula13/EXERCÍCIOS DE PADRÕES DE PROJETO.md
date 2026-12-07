@@ -10,6 +10,18 @@ Dois pontos do programa registram visitas na mesma aplicação. Implemente `Cont
 2
 ```
 
+```mermaid
+classDiagram
+    class ContadorVisitas {
+        -INSTANCIA: ContadorVisitas$
+        -visitas: int
+        -ContadorVisitas()
+        +getInstance()$ ContadorVisitas
+        +registrar() void
+        +total() int
+    }
+```
+
 > [!tip]- Solução
 >
 > ```java
@@ -54,6 +66,23 @@ Projetor ligado
 Tela baixada
 ```
 
+```mermaid
+classDiagram
+    class SalaFacade {
+        -projetor: Projetor
+        -tela: Tela
+        +prepararApresentacao() void
+    }
+    class Projetor {
+        +ligar() void
+    }
+    class Tela {
+        +baixar() void
+    }
+    SalaFacade --> Projetor
+    SalaFacade --> Tela
+```
+
 > [!tip]- Solução
 >
 > ```java
@@ -95,6 +124,36 @@ Um programa envia o mesmo aviso por e-mail ou SMS. Crie uma classe base `Notific
 ```text
 E-mail: Olá
 SMS: Olá
+```
+
+```mermaid
+classDiagram
+    class Canal {
+        <<interface>>
+        +enviar(mensagem: String) void
+    }
+    class CanalEmail {
+        +enviar(mensagem: String) void
+    }
+    class CanalSms {
+        +enviar(mensagem: String) void
+    }
+    class Notificador {
+        <<abstract>>
+        #criarCanal()* Canal
+        +enviar(mensagem: String) void
+    }
+    class NotificadorEmail {
+        #criarCanal() Canal
+    }
+    class NotificadorSms {
+        #criarCanal() Canal
+    }
+    Canal <|.. CanalEmail
+    Canal <|.. CanalSms
+    Notificador <|-- NotificadorEmail
+    Notificador <|-- NotificadorSms
+    Notificador ..> Canal
 ```
 
 > [!tip]- Solução
@@ -164,6 +223,27 @@ Pausado
 Tocando
 ```
 
+```mermaid
+classDiagram
+    class Player {
+        -estado: EstadoPlayer
+        +clicar() void
+    }
+    class EstadoPlayer {
+        <<interface>>
+        +clicar() EstadoPlayer
+    }
+    class Pausado {
+        +clicar() EstadoPlayer
+    }
+    class Tocando {
+        +clicar() EstadoPlayer
+    }
+    Player o--> EstadoPlayer
+    EstadoPlayer <|.. Pausado
+    EstadoPlayer <|.. Tocando
+```
+
 > [!tip]- Solução
 >
 > ```java
@@ -214,6 +294,25 @@ Ana e Rui querem saber quando um teclado voltar ao estoque. Implemente **Observe
 ```text
 Ana recebeu aviso: Teclado
 Rui recebeu aviso: Teclado
+```
+
+```mermaid
+classDiagram
+    class Loja {
+        -clientes: List~Cliente~
+        +inscrever(cliente: Cliente) void
+        +repor(produto: String) void
+    }
+    class Cliente {
+        <<interface>>
+        +avisar(produto: String) void
+    }
+    class ClienteAviso {
+        -nome: String
+        +avisar(produto: String) void
+    }
+    Loja o--> Cliente
+    Cliente <|.. ClienteAviso
 ```
 
 > [!tip]- Solução
@@ -275,6 +374,17 @@ Resolvido por Rui
 Sem responsável
 ```
 
+```mermaid
+classDiagram
+    class Atendente {
+        -nome: String
+        -assunto: String
+        -proximo: Atendente
+        +atender(chamado: String) void
+    }
+    Atendente --> Atendente : proximo
+```
+
 > [!tip]- Solução
 >
 > ```java
@@ -321,6 +431,29 @@ Um componente fornece o texto `Olá`. Crie um **Decorator** que envolva o compon
 Olá
 [Olá]
 [[Olá]]
+```
+
+```mermaid
+classDiagram
+    class Texto {
+        <<interface>>
+        +renderizar() String
+    }
+    class TextoSimples {
+        -conteudo: String
+        +renderizar() String
+    }
+    class TextoDecorator {
+        <<abstract>>
+        #texto: Texto
+    }
+    class ComColchetes {
+        +renderizar() String
+    }
+    Texto <|.. TextoSimples
+    Texto <|.. TextoDecorator
+    TextoDecorator o--> Texto
+    TextoDecorator <|-- ComColchetes
 ```
 
 > [!tip]- Solução

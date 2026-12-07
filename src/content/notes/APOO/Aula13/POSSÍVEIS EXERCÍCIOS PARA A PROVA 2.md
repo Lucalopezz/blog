@@ -20,6 +20,36 @@ Um sistema precisa gerar e salvar documentos em diferentes formatos (**PDF** e *
 2. Implemente em Java usando **Factory Method** (sem `if`/`switch` para escolher o formato).
 3. Explique o que precisaria ser criado para adicionar o formato **JSON** sem alterar o método de emissão da classe base.
 
+```mermaid
+classDiagram
+    class FormatadorDocumento {
+        <<interface>>
+        +formatar(conteudo: String) String
+    }
+    class FormatadorPdf {
+        +formatar(conteudo: String) String
+    }
+    class FormatadorXml {
+        +formatar(conteudo: String) String
+    }
+    class EmissorDocumento {
+        <<abstract>>
+        #criarFormatador()* FormatadorDocumento
+        +emitir(conteudo: String) void
+    }
+    class EmissorPdf {
+        #criarFormatador() FormatadorDocumento
+    }
+    class EmissorXml {
+        #criarFormatador() FormatadorDocumento
+    }
+    FormatadorDocumento <|.. FormatadorPdf
+    FormatadorDocumento <|.. FormatadorXml
+    EmissorDocumento <|-- EmissorPdf
+    EmissorDocumento <|-- EmissorXml
+    EmissorDocumento ..> FormatadorDocumento
+```
+
 > [!tip]- Gabarito e solução em Java
 >
 > **Papéis no padrão:**
@@ -106,6 +136,28 @@ Um pedido de loja virtual passa pelos estados **AguardandoPagamento**, **Pago** 
 
 1. Modele as transições em um diagrama de estados.
 2. Implemente o cenário em Java usando o padrão **State** (sem `if`/`switch` no `Pedido` testando o estado atual).
+
+```mermaid
+classDiagram
+    class Pedido {
+        -estado: EstadoPedido
+        +definirEstado(novoEstado: EstadoPedido) void
+        +pagar() void
+        +cancelar() void
+    }
+    class EstadoPedido {
+        <<interface>>
+        +pagar(pedido: Pedido) void
+        +cancelar(pedido: Pedido) void
+    }
+    class AguardandoPagamento
+    class Pago
+    class Cancelado
+    Pedido o--> EstadoPedido
+    EstadoPedido <|.. AguardandoPagamento
+    EstadoPedido <|.. Pago
+    EstadoPedido <|.. Cancelado
+```
 
 > [!tip]- Gabarito e solução em Java
 >
@@ -209,6 +261,35 @@ Além disso, todas as operações do sistema devem registrar mensagens em um ún
 1. Crie uma **Facade** (`MatriculaFacade`) com um único método `matricular(String aluno, String disciplina)`.
 2. Implemente `AuditorLog` como **Singleton** e faça a fachada registrar `"Matrícula concluída: <aluno> em <disciplina>"`.
 
+```mermaid
+classDiagram
+    class MatriculaFacade {
+        -validador: ValidadorPreRequisitos
+        -financeiro: Financeiro
+        -registro: RegistroAcademico
+        +matricular(aluno: String, disciplina: String) void
+    }
+    class AuditorLog {
+        -INSTANCIA: AuditorLog$
+        -AuditorLog()
+        +getInstance()$ AuditorLog
+        +registrar(evento: String) void
+    }
+    class ValidadorPreRequisitos {
+        +validar(aluno: String, disciplina: String) void
+    }
+    class Financeiro {
+        +gerarCobranca(aluno: String) void
+    }
+    class RegistroAcademico {
+        +confirmar(aluno: String, disciplina: String) void
+    }
+    MatriculaFacade --> ValidadorPreRequisitos
+    MatriculaFacade --> Financeiro
+    MatriculaFacade --> RegistroAcademico
+    MatriculaFacade ..> AuditorLog
+```
+
 > [!tip]- Gabarito e solução em Java
 >
 > ```java
@@ -278,6 +359,23 @@ Considere os dois cenários abaixo:
 
 1. Qual padrão se aplica melhor ao **Cenário A** e qual se aplica ao **Cenário B**? Justifique.
 2. Implemente o **Cenário A** em Java usando o padrão escolhido.
+
+```mermaid
+classDiagram
+    class Aprovador {
+        <<abstract>>
+        #proximo: Aprovador
+        +definirProximo(proximo: Aprovador) void
+        +aprovar(valor: double)* void
+    }
+    class Atendente
+    class Gerente
+    class Diretoria
+    Aprovador --> Aprovador : proximo
+    Aprovador <|-- Atendente
+    Aprovador <|-- Gerente
+    Aprovador <|-- Diretoria
+```
 
 > [!tip]- Gabarito e solução em Java
 >
@@ -375,6 +473,18 @@ public double calcularFrete(Pedido pedido, String tipoEntrega) {
 1. Cite **dois code smells** presentes no trecho.
 2. Reescreva o método aplicando **cláusulas de guarda** (*Replace Nested Conditional with Guard Clauses*) e indique qual padrão/técnica resolveria a cadeia de `if/else` de `tipoEntrega` caso novos tipos surjam com frequência.
 3. Por que, segundo a Aula 12, ao evoluir esse código para suportar um novo tipo de entrega (ex.: `"DRONE"`), você deve **primeiro refatorar** (com testes passando) e **só depois** adicionar a nova funcionalidade em outro commit?
+
+```mermaid
+classDiagram
+    class Pedido {
+        +peso() double
+        +estaPago() boolean
+    }
+    class CalculadoraFrete {
+        +calcularFrete(pedido: Pedido, tipoEntrega: String) double
+    }
+    CalculadoraFrete ..> Pedido
+```
 
 > [!tip]- Gabarito
 >
