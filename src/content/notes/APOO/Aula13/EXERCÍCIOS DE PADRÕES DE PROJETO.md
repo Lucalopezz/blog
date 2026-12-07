@@ -354,18 +354,24 @@ Olá
 >     }
 > }
 >
-> class ComColchetes implements Texto {
->     private final Texto interno;
+> abstract class TextoDecorator implements Texto {
+>     protected final Texto texto;
 >
->     public ComColchetes(Texto interno) {
->         this.interno = interno;
+>     protected TextoDecorator(Texto texto) {
+>         this.texto = texto;
+>     }
+> }
+>
+> class ComColchetes extends TextoDecorator {
+>     public ComColchetes(Texto texto) {
+>         super(texto);
 >     }
 >
 >     @Override
 >     public String renderizar() {
->         return "[" + interno.renderizar() + "]";
+>         return "[" + texto.renderizar() + "]";
 >     }
 > }
 > ```
 >
-> Cada camada chama `renderizar()` no objeto que envolve e acrescenta seu próprio par de colchetes.
+> `TextoDecorator` guarda a referência para o `Texto` envolvido, e cada decorador concreto (`ComColchetes`) chama `renderizar()` nele e acrescenta seu próprio par de colchetes.
