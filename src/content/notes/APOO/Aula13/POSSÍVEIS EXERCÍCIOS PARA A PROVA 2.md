@@ -22,32 +22,13 @@ Um sistema precisa gerar e salvar documentos em diferentes formatos (**PDF** e *
 
 ```mermaid
 classDiagram
-    class FormatadorDocumento {
-        <<interface>>
-        +formatar(conteudo: String) String
-    }
-    class FormatadorPdf {
-        +formatar(conteudo: String) String
-    }
-    class FormatadorXml {
-        +formatar(conteudo: String) String
-    }
     class EmissorDocumento {
-        <<abstract>>
-        #criarFormatador()* FormatadorDocumento
         +emitir(conteudo: String) void
     }
-    class EmissorPdf {
-        #criarFormatador() FormatadorDocumento
+    class FormatadorDocumento {
+        +formatar(conteudo: String) String
     }
-    class EmissorXml {
-        #criarFormatador() FormatadorDocumento
-    }
-    FormatadorDocumento <|.. FormatadorPdf
-    FormatadorDocumento <|.. FormatadorXml
-    EmissorDocumento <|-- EmissorPdf
-    EmissorDocumento <|-- EmissorXml
-    EmissorDocumento ..> FormatadorDocumento
+    EmissorDocumento ..> FormatadorDocumento : varia entre PDF e XML
 ```
 
 > [!tip]- Gabarito e solução em Java
@@ -140,23 +121,10 @@ Um pedido de loja virtual passa pelos estados **AguardandoPagamento**, **Pago** 
 ```mermaid
 classDiagram
     class Pedido {
-        -estado: EstadoPedido
-        +definirEstado(novoEstado: EstadoPedido) void
         +pagar() void
         +cancelar() void
     }
-    class EstadoPedido {
-        <<interface>>
-        +pagar(pedido: Pedido) void
-        +cancelar(pedido: Pedido) void
-    }
-    class AguardandoPagamento
-    class Pago
-    class Cancelado
-    Pedido o--> EstadoPedido
-    EstadoPedido <|.. AguardandoPagamento
-    EstadoPedido <|.. Pago
-    EstadoPedido <|.. Cancelado
+    note for Pedido "Estados possíveis:\nAguardandoPagamento -> Pago -> Cancelado"
 ```
 
 > [!tip]- Gabarito e solução em Java
@@ -263,18 +231,7 @@ Além disso, todas as operações do sistema devem registrar mensagens em um ún
 
 ```mermaid
 classDiagram
-    class MatriculaFacade {
-        -validador: ValidadorPreRequisitos
-        -financeiro: Financeiro
-        -registro: RegistroAcademico
-        +matricular(aluno: String, disciplina: String) void
-    }
-    class AuditorLog {
-        -INSTANCIA: AuditorLog$
-        -AuditorLog()
-        +getInstance()$ AuditorLog
-        +registrar(evento: String) void
-    }
+    class Cliente
     class ValidadorPreRequisitos {
         +validar(aluno: String, disciplina: String) void
     }
@@ -284,10 +241,13 @@ classDiagram
     class RegistroAcademico {
         +confirmar(aluno: String, disciplina: String) void
     }
-    MatriculaFacade --> ValidadorPreRequisitos
-    MatriculaFacade --> Financeiro
-    MatriculaFacade --> RegistroAcademico
-    MatriculaFacade ..> AuditorLog
+    class AuditorLog {
+        +registrar(evento: String) void
+    }
+    Cliente ..> ValidadorPreRequisitos : 1
+    Cliente ..> Financeiro : 2
+    Cliente ..> RegistroAcademico : 3
+    Cliente ..> AuditorLog : instância única
 ```
 
 > [!tip]- Gabarito e solução em Java
@@ -362,19 +322,21 @@ Considere os dois cenários abaixo:
 
 ```mermaid
 classDiagram
-    class Aprovador {
-        <<abstract>>
-        #proximo: Aprovador
-        +definirProximo(proximo: Aprovador) void
-        +aprovar(valor: double)* void
+    class PedidoReembolso {
+        +valor: double
     }
-    class Atendente
-    class Gerente
-    class Diretoria
-    Aprovador --> Aprovador : proximo
-    Aprovador <|-- Atendente
-    Aprovador <|-- Gerente
-    Aprovador <|-- Diretoria
+    class Atendente {
+        +limite = 200
+    }
+    class Gerente {
+        +limite = 1000
+    }
+    class Diretoria {
+        +semLimite
+    }
+    PedidoReembolso ..> Atendente
+    Atendente ..> Gerente
+    Gerente ..> Diretoria
 ```
 
 > [!tip]- Gabarito e solução em Java

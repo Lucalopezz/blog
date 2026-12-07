@@ -12,14 +12,14 @@ Dois pontos do programa registram visitas na mesma aplicação. Implemente `Cont
 
 ```mermaid
 classDiagram
+    class PontoA
+    class PontoB
     class ContadorVisitas {
-        -INSTANCIA: ContadorVisitas$
-        -visitas: int
-        -ContadorVisitas()
-        +getInstance()$ ContadorVisitas
         +registrar() void
         +total() int
     }
+    PontoA ..> ContadorVisitas : mesma instância
+    PontoB ..> ContadorVisitas : mesma instância
 ```
 
 > [!tip]- Solução
@@ -68,19 +68,15 @@ Tela baixada
 
 ```mermaid
 classDiagram
-    class SalaFacade {
-        -projetor: Projetor
-        -tela: Tela
-        +prepararApresentacao() void
-    }
+    class Cliente
     class Projetor {
         +ligar() void
     }
     class Tela {
         +baixar() void
     }
-    SalaFacade --> Projetor
-    SalaFacade --> Tela
+    Cliente ..> Projetor : 1. ligar
+    Cliente ..> Tela : 2. baixar
 ```
 
 > [!tip]- Solução
@@ -128,32 +124,13 @@ SMS: Olá
 
 ```mermaid
 classDiagram
-    class Canal {
-        <<interface>>
-        +enviar(mensagem: String) void
-    }
-    class CanalEmail {
-        +enviar(mensagem: String) void
-    }
-    class CanalSms {
-        +enviar(mensagem: String) void
-    }
     class Notificador {
-        <<abstract>>
-        #criarCanal()* Canal
         +enviar(mensagem: String) void
     }
-    class NotificadorEmail {
-        #criarCanal() Canal
+    class Canal {
+        +enviar(mensagem: String) void
     }
-    class NotificadorSms {
-        #criarCanal() Canal
-    }
-    Canal <|.. CanalEmail
-    Canal <|.. CanalSms
-    Notificador <|-- NotificadorEmail
-    Notificador <|-- NotificadorSms
-    Notificador ..> Canal
+    Notificador ..> Canal : escolhe por subclasse
 ```
 
 > [!tip]- Solução
@@ -226,22 +203,9 @@ Tocando
 ```mermaid
 classDiagram
     class Player {
-        -estado: EstadoPlayer
         +clicar() void
     }
-    class EstadoPlayer {
-        <<interface>>
-        +clicar() EstadoPlayer
-    }
-    class Pausado {
-        +clicar() EstadoPlayer
-    }
-    class Tocando {
-        +clicar() EstadoPlayer
-    }
-    Player o--> EstadoPlayer
-    EstadoPlayer <|.. Pausado
-    EstadoPlayer <|.. Tocando
+    note for Player "Começa pausado.\nCada clique alterna entre Pausado e Tocando."
 ```
 
 > [!tip]- Solução
@@ -299,20 +263,12 @@ Rui recebeu aviso: Teclado
 ```mermaid
 classDiagram
     class Loja {
-        -clientes: List~Cliente~
-        +inscrever(cliente: Cliente) void
         +repor(produto: String) void
     }
-    class Cliente {
-        <<interface>>
-        +avisar(produto: String) void
-    }
-    class ClienteAviso {
-        -nome: String
-        +avisar(produto: String) void
-    }
-    Loja o--> Cliente
-    Cliente <|.. ClienteAviso
+    class Ana
+    class Rui
+    Loja ..> Ana : avisa quando repõe
+    Loja ..> Rui : avisa quando repõe
 ```
 
 > [!tip]- Solução
@@ -376,13 +332,17 @@ Sem responsável
 
 ```mermaid
 classDiagram
-    class Atendente {
-        -nome: String
-        -assunto: String
-        -proximo: Atendente
-        +atender(chamado: String) void
+    class Chamado {
+        +assunto: String
     }
-    Atendente --> Atendente : proximo
+    class Ana {
+        +assunto = "senha"
+    }
+    class Rui {
+        +assunto = "internet"
+    }
+    Chamado ..> Ana : 1º atendimento
+    Ana ..> Rui : se não resolver
 ```
 
 > [!tip]- Solução
@@ -436,24 +396,9 @@ Olá
 ```mermaid
 classDiagram
     class Texto {
-        <<interface>>
         +renderizar() String
     }
-    class TextoSimples {
-        -conteudo: String
-        +renderizar() String
-    }
-    class TextoDecorator {
-        <<abstract>>
-        #texto: Texto
-    }
-    class ComColchetes {
-        +renderizar() String
-    }
-    Texto <|.. TextoSimples
-    Texto <|.. TextoDecorator
-    TextoDecorator o--> Texto
-    TextoDecorator <|-- ComColchetes
+    note for Texto "Base: 'Olá'\nEnvolvido 1x: '[Olá]'\nEnvolvido 2x: '[[Olá]]'"
 ```
 
 > [!tip]- Solução
