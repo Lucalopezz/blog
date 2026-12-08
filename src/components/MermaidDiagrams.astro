@@ -8,7 +8,7 @@
     <output class="mermaid-zoom-value" aria-label="Zoom" aria-live="polite" aria-atomic="true">100%</output>
     <button type="button" class="mermaid-control" data-diagram-zoom-in aria-label="Aumentar diagrama">+</button>
     <button type="button" class="mermaid-control" data-diagram-original>Tamanho original</button>
-    <button type="button" class="mermaid-control" data-diagram-fit>Ajustar à largura</button>
+    <button type="button" class="mermaid-control" data-diagram-fit>Ajustar à tela</button>
   </div>
   <div class="mermaid-viewport mermaid-dialog-viewport" tabindex="0" role="region" aria-label="Diagrama ampliado, com rolagem"></div>
   <p id="mermaid-dialog-hint" class="mermaid-hint">Use a rolagem para explorar o diagrama. Pressione Esc para fechar.</p>
@@ -33,18 +33,27 @@
     scrollTop: number;
   } | undefined;
   let scale = 1;
-  let fitToWidth = false;
+  let fitToViewport = false;
 
-  function availableWidth() {
+  function availableSize() {
     const styles = getComputedStyle(expandedViewport);
-    return Math.max(1, expandedViewport.clientWidth - parseFloat(styles.paddingLeft) - parseFloat(styles.paddingRight));
+    return {
+      width: Math.max(1, expandedViewport.clientWidth - parseFloat(styles.paddingLeft) - parseFloat(styles.paddingRight)),
+      height: Math.max(1, expandedViewport.clientHeight - parseFloat(styles.paddingTop) - parseFloat(styles.paddingBottom)),
+    };
+  }
+
+  function fitScale() {
+    if (!active) return 1;
+    const { width, height } = availableSize();
+    return Math.min(width / active.width, height / active.height);
   }
 
   function setScale(next: number) {
     if (!active) return;
-    const fitScale = availableWidth() / active.width;
-    const minimum = Math.min(0.1, fitScale);
-    const maximum = Math.max(4, fitScale);
+    const fit = fitScale();
+    const minimum = Math.min(0.1, fit);
+    const maximum = Math.max(4, fit);
     // Resize the SVG itself so scrollbars cover the entire enlarged diagram.
     scale = Math.min(maximum, Math.max(minimum, next));
     active.svg.style.width = `${active.width * scale}px`;
@@ -66,9 +75,9 @@
     viewport.style.height = `${viewport.getBoundingClientRect().height}px`;
     expandedViewport.append(svg);
     dialogTitle.textContent = `Diagrama ${index + 1} ampliado`;
-    fitToWidth = false;
+    fitToViewport = false;
     dialog.showModal();
-    setScale(Math.max(1, availableWidth() / width));
+    setScale(Math.min(1.5, fitScale()));
     expandedViewport.scrollTo(0, 0);
   }
 
@@ -85,25 +94,25 @@
     button.focus({ preventScroll: true });
   });
   zoomIn.addEventListener('click', () => {
-    fitToWidth = false;
+    fitToViewport = false;
     setScale(scale * 1.25);
   });
   zoomOut.addEventListener('click', () => {
-    fitToWidth = false;
+    fitToViewport = false;
     setScale(scale / 1.25);
   });
   dialog.querySelector<HTMLButtonElement>('[data-diagram-original]')!.addEventListener('click', () => {
-    fitToWidth = false;
+    fitToViewport = false;
     setScale(1);
   });
   dialog.querySelector<HTMLButtonElement>('[data-diagram-fit]')!.addEventListener('click', () => {
     if (!active) return;
-    fitToWidth = true;
-    setScale(availableWidth() / active.width);
+    fitToViewport = true;
+    setScale(fitScale());
     expandedViewport.scrollTo(0, 0);
   });
   new ResizeObserver(() => {
-    if (active && dialog.open) setScale(fitToWidth ? availableWidth() / active.width : scale);
+    if (active && dialog.open) setScale(fitToViewport ? fitScale() : scale);
   }).observe(expandedViewport);
 
   const diagrams = document.querySelectorAll<HTMLElement>('.mermaid-source');
