@@ -205,7 +205,7 @@ classDiagram
     class Player {
         +clicar() void
     }
-    note for Player "Começa pausado.\nCada clique alterna entre Pausado e Tocando."
+    note for Player "Começa pausado.<br/>Cada clique alterna entre Pausado e Tocando."
 ```
 
 > [!tip]- Solução
@@ -398,7 +398,7 @@ classDiagram
     class Texto {
         +renderizar() String
     }
-    note for Texto "Base: 'Olá'\nEnvolvido 1x: '[Olá]'\nEnvolvido 2x: '[[Olá]]'"
+    note for Texto "Base: 'Olá'<br/>Envolvido 1x: '[Olá]'<br/>Envolvido 2x: '[[Olá]]'"
 ```
 
 > [!tip]- Solução

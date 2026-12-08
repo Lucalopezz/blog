@@ -124,7 +124,7 @@ classDiagram
         +pagar() void
         +cancelar() void
     }
-    note for Pedido "Estados possíveis:\nAguardandoPagamento -> Pago -> Cancelado"
+    note for Pedido "Estados possíveis:<br/>AguardandoPagamento -> Pago -> Cancelado"
 ```
 
 > [!tip]- Gabarito e solução em Java
@@ -515,7 +515,7 @@ classDiagram
         +getDescricao() String
         +getPreco() double
     }
-    note for Ingresso "Base: Ingresso padrão (R$ 30,00)\nAdicionais combináveis: Óculos 3D (+R$ 8,00), Combo Pipoca (+R$ 22,00)"
+    note for Ingresso "Base: Ingresso padrão (R$ 30,00)<br/>Adicionais combináveis: Óculos 3D (+R$ 8,00), Combo Pipoca (+R$ 22,00)"
 ```
 
 > [!tip]- Gabarito e solução em Java

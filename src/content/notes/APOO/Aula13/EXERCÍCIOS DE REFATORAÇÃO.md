@@ -702,7 +702,7 @@ classDiagram
     class LocacaoResumo {
         +gerarResumo(cliente, tipoFerramenta, dias, valorBase) String
     }
-    note for LocacaoResumo "Hoje concentra regras de PADRAO, LANCAMENTO,\nREMANUFATURADA e formatação em um único método"
+    note for LocacaoResumo "Hoje concentra regras de PADRAO, LANCAMENTO,<br/>REMANUFATURADA e formatação em um único método"
 ```
 
 > [!tip]- Gabarito e solução base
