@@ -402,7 +402,314 @@ classDiagram
 
 ---
 
-## 5. Refatoração e Code Smells
+## 5. Observer — alertas de monitoramento de servidor
+
+*(Seminário de Observer — [[APOO/Aula13/RESUMO PARA A PROVA 2|Resumo da Prova 2]])*
+
+Um sistema monitora o uso de CPU de um servidor (`ServidorMonitorado`). Sempre que `atualizarCarga(int usoCpu)` registra um valor acima de `80%`, todos os interessados cadastrados devem ser notificados:
+
+- O **painel de status** exibe: `"Painel: CPU em <usoCpu>%"`.
+- O **serviço de alerta por e-mail** exibe: `"E-mail enviado: alerta de CPU em <usoCpu>%"`.
+- Deve ser possível **inscrever** e **remover** interessados em tempo de execução sem alterar a classe `ServidorMonitorado`.
+
+**Pede-se:**
+
+1. Identifique quem é o **Subject** (sujeito/publicador) e quem são os **Observers** (observadores).
+2. Implemente o cenário em Java usando o padrão **Observer** (testando uma notificação com os dois inscritos, removendo o e-mail e notificando novamente).
+
+```mermaid
+classDiagram
+    class ServidorMonitorado {
+        +atualizarCarga(usoCpu: int) void
+    }
+    class PainelStatus
+    class AlertaEmail
+    ServidorMonitorado ..> PainelStatus : avisa se CPU > 80%
+    ServidorMonitorado ..> AlertaEmail : avisa se CPU > 80%
+```
+
+> [!tip]- Gabarito e solução em Java
+>
+> - **Subject:** `ServidorMonitorado` (mantém a lista de assinantes e dispara as notificações).
+> - **Observer:** interface `ObservadorServidor`; **ConcreteObservers:** `PainelStatus` e `AlertaEmail`.
+>
+> ```java
+> import java.util.ArrayList;
+> import java.util.List;
+>
+> public class Main {
+>     public static void main(String[] args) {
+>         ServidorMonitorado servidor = new ServidorMonitorado();
+>         ObservadorServidor painel = new PainelStatus();
+>         ObservadorServidor email = new AlertaEmail();
+>
+>         servidor.inscrever(painel);
+>         servidor.inscrever(email);
+>
+>         servidor.atualizarCarga(65); // não dispara alerta
+>         servidor.atualizarCarga(92); // notifica painel e e-mail
+>
+>         servidor.remover(email);
+>         servidor.atualizarCarga(88); // notifica apenas painel
+>     }
+> }
+>
+> interface ObservadorServidor {
+>     void notificar(int usoCpu);
+> }
+>
+> class PainelStatus implements ObservadorServidor {
+>     @Override
+>     public void notificar(int usoCpu) {
+>         System.out.println("Painel: CPU em " + usoCpu + "%");
+>     }
+> }
+>
+> class AlertaEmail implements ObservadorServidor {
+>     @Override
+>     public void notificar(int usoCpu) {
+>         System.out.println("E-mail enviado: alerta de CPU em " + usoCpu + "%");
+>     }
+> }
+>
+> class ServidorMonitorado {
+>     private final List<ObservadorServidor> observadores = new ArrayList<>();
+>
+>     public void inscrever(ObservadorServidor observador) {
+>         observadores.add(observador);
+>     }
+>
+>     public void remover(ObservadorServidor observador) {
+>         observadores.remove(observador);
+>     }
+>
+>     public void atualizarCarga(int usoCpu) {
+>         if (usoCpu > 80) {
+>             for (ObservadorServidor observador : observadores) {
+>                 observador.notificar(usoCpu);
+>             }
+>         }
+>     }
+> }
+> ```
+
+---
+
+## 6. Decorator — ingresso de cinema com adicionais
+
+*(Seminário de Decorator — [[APOO/Aula13/RESUMO PARA A PROVA 2|Resumo da Prova 2]])*
+
+Um ingresso de cinema padrão custa **R$ 30,00** e tem descrição `"Ingresso padrão"`. O cliente pode combinar opcionais dinamicamente, sem criar uma subclasse para cada combinação:
+
+- **Óculos 3D:** soma `R$ 8,00` e acrescenta `", Óculos 3D"` à descrição.
+- **Combo Pipoca:** soma `R$ 22,00` e acrescenta `", Combo Pipoca"` à descrição.
+
+**Pede-se:**
+
+1. Implemente em Java usando o padrão **Decorator** completo (com a classe abstrata intermediária `IngressoDecorator`, seguindo o modelo do `CafeDecorator` do resumo).
+2. No `main`, monte um ingresso padrão com **Óculos 3D** e **Combo Pipoca**, e imprima a descrição final e o preço total (`60.0`).
+
+```mermaid
+classDiagram
+    class Ingresso {
+        +getDescricao() String
+        +getPreco() double
+    }
+    note for Ingresso "Base: Ingresso padrão (R$ 30,00)\nAdicionais combináveis: Óculos 3D (+R$ 8,00), Combo Pipoca (+R$ 22,00)"
+```
+
+> [!tip]- Gabarito e solução em Java
+>
+> ```java
+> public class Main {
+>     public static void main(String[] args) {
+>         Ingresso ingresso = new ComboPipoca(new Oculos3D(new IngressoPadrao()));
+>
+>         System.out.println(ingresso.getDescricao());
+>         System.out.println(ingresso.getPreco());
+>     }
+> }
+>
+> interface Ingresso {
+>     String getDescricao();
+>     double getPreco();
+> }
+>
+> class IngressoPadrao implements Ingresso {
+>     @Override
+>     public String getDescricao() {
+>         return "Ingresso padrão";
+>     }
+>
+>     @Override
+>     public double getPreco() {
+>         return 30.0;
+>     }
+> }
+>
+> abstract class IngressoDecorator implements Ingresso {
+>     protected final Ingresso ingresso;
+>
+>     protected IngressoDecorator(Ingresso ingresso) {
+>         this.ingresso = ingresso;
+>     }
+> }
+>
+> class Oculos3D extends IngressoDecorator {
+>     public Oculos3D(Ingresso ingresso) {
+>         super(ingresso);
+>     }
+>
+>     @Override
+>     public String getDescricao() {
+>         return ingresso.getDescricao() + ", Óculos 3D";
+>     }
+>
+>     @Override
+>     public double getPreco() {
+>         return ingresso.getPreco() + 8.0;
+>     }
+> }
+>
+> class ComboPipoca extends IngressoDecorator {
+>     public ComboPipoca(Ingresso ingresso) {
+>         super(ingresso);
+>     }
+>
+>     @Override
+>     public String getDescricao() {
+>         return ingresso.getDescricao() + ", Combo Pipoca";
+>     }
+>
+>     @Override
+>     public double getPreco() {
+>         return ingresso.getPreco() + 22.0;
+>     }
+> }
+> ```
+
+---
+
+## 7. Chain of Responsibility — validação em etapas de cadastro
+
+*(Seminário de Chain of Responsibility — [[APOO/Aula13/RESUMO PARA A PROVA 2|Resumo da Prova 2]])*
+
+Antes de concluir um cadastro de usuário (`UsuarioCadastro` com `email`, `senha` e `idade`), o sistema precisa passar por três validações em sequência:
+
+1. **ValidadorEmail:** verifica se o e-mail contém `"@"`. Se falhar, imprime `"Erro: e-mail inválido"` e interrompe.
+2. **ValidadorSenha:** verifica se a senha tem pelo menos 6 caracteres. Se falhar, imprime `"Erro: senha curta"` e interrompe.
+3. **ValidadorIdade:** verifica se a idade é maior ou igual a 18. Se falhar, imprime `"Erro: menor de idade"` e interrompe.
+
+Se passar por todas as etapas da cadeia, o sistema imprime `"Cadastro válido!"`.
+
+**Pede-se:**
+
+1. Implemente em Java usando **Chain of Responsibility** (de modo que novas validações possam ser encadeadas sem alterar os validadores existentes).
+2. No `main`, teste um cadastro com senha curta e um cadastro válido.
+
+```mermaid
+classDiagram
+    class UsuarioCadastro {
+        +email: String
+        +senha: String
+        +idade: int
+    }
+    class ValidadorEmail
+    class ValidadorSenha
+    class ValidadorIdade
+    UsuarioCadastro ..> ValidadorEmail : 1º
+    ValidadorEmail ..> ValidadorSenha : 2º
+    ValidadorSenha ..> ValidadorIdade : 3º
+```
+
+> [!tip]- Gabarito e solução em Java
+>
+> ```java
+> public class Main {
+>     public static void main(String[] args) {
+>         ValidadorCadastro cadeia = new ValidadorEmail();
+>         ValidadorCadastro senha = new ValidadorSenha();
+>         ValidadorCadastro idade = new ValidadorIdade();
+>
+>         cadeia.definirProximo(senha);
+>         senha.definirProximo(idade);
+>
+>         cadeia.validar(new UsuarioCadastro("ana@email.com", "123", 20));
+>         cadeia.validar(new UsuarioCadastro("ana@email.com", "segredo", 20));
+>     }
+> }
+>
+> class UsuarioCadastro {
+>     private final String email;
+>     private final String senha;
+>     private final int idade;
+>
+>     public UsuarioCadastro(String email, String senha, int idade) {
+>         this.email = email;
+>         this.senha = senha;
+>         this.idade = idade;
+>     }
+>
+>     public String getEmail() { return email; }
+>     public String getSenha() { return senha; }
+>     public int getIdade() { return idade; }
+> }
+>
+> abstract class ValidadorCadastro {
+>     protected ValidadorCadastro proximo;
+>
+>     public void definirProximo(ValidadorCadastro proximo) {
+>         this.proximo = proximo;
+>     }
+>
+>     protected void chamarProximo(UsuarioCadastro usuario) {
+>         if (proximo != null) {
+>             proximo.validar(usuario);
+>         } else {
+>             System.out.println("Cadastro válido!");
+>         }
+>     }
+>
+>     public abstract void validar(UsuarioCadastro usuario);
+> }
+>
+> class ValidadorEmail extends ValidadorCadastro {
+>     @Override
+>     public void validar(UsuarioCadastro usuario) {
+>         if (usuario.getEmail() == null || !usuario.getEmail().contains("@")) {
+>             System.out.println("Erro: e-mail inválido");
+>             return;
+>         }
+>         chamarProximo(usuario);
+>     }
+> }
+>
+> class ValidadorSenha extends ValidadorCadastro {
+>     @Override
+>     public void validar(UsuarioCadastro usuario) {
+>         if (usuario.getSenha() == null || usuario.getSenha().length() < 6) {
+>             System.out.println("Erro: senha curta");
+>             return;
+>         }
+>         chamarProximo(usuario);
+>     }
+> }
+>
+> class ValidadorIdade extends ValidadorCadastro {
+>     @Override
+>     public void validar(UsuarioCadastro usuario) {
+>         if (usuario.getIdade() < 18) {
+>             System.out.println("Erro: menor de idade");
+>             return;
+>         }
+>         chamarProximo(usuario);
+>     }
+> }
+> ```
+
+---
+
+## 8. Refatoração e Code Smells
 
 *(Estilo dos exercícios de locação de ferramentas e bot de Truco da [[APOO/Aula12/Refatoração, dívida técnica e code smells|Aula 12]])*
 
@@ -474,7 +781,7 @@ classDiagram
 
 ---
 
-## 6. Questões discursivas rápidas (estilo prova)
+## 9. Questões discursivas rápidas (estilo prova)
 
 1. **Simple Factory × Factory Method:** Por que um método `criarCanal(String tipo)` com `switch` **não** é considerado o padrão *Factory Method* do GoF?
 2. **State × Strategy:** Os dois padrões têm estrutura de classes muito parecida (composição + delegação para uma interface). Qual é a principal diferença de intenção entre eles?
